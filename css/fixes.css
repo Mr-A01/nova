@@ -1,0 +1,542 @@
+/* ============================================================
+   NOVA — Critical UI/UX & Layout Fixes
+   Mobile shell, overflow, sticky bars, table/card density,
+   focus, and production polish.
+   ============================================================ */
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+html, body {
+  overflow-x: hidden;
+  overflow-x: clip;
+  min-height: 100%;
+}
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+}
+
+/* Shell never bleeds under fixed sidebar on desktop */
+.shell {
+  min-width: 0;
+}
+.view {
+  min-width: 0;
+  overflow-x: clip;
+}
+
+/* Sidebar open state on mobile — ensure it slides in */
+@media (max-width: 1120px) {
+  .sidebar {
+    transform: translateX(-100%);
+  }
+  .sidebar.open {
+    transform: translateX(0);
+  }
+  .scrim.on {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+/* Topbar: prevent content crush without changing desktop height */
+.tb-l, .tb-r {
+  min-width: 0;
+}
+.tb-search {
+  max-width: min(250px, 42vw);
+}
+
+@media (max-width: 560px) {
+  .tb-search {
+    width: 100%;
+    max-width: none;
+    order: 3;
+    flex: 1 1 100%;
+  }
+  .topbar {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+  .view {
+    padding: 18px 14px 40px;
+  }
+  .phead h1 {
+    font-size: 22px;
+  }
+}
+
+/* Cards and tables */
+.card {
+  overflow: hidden;
+}
+.tbl-wrap {
+  -webkit-overflow-scrolling: touch;
+  max-width: 100%;
+}
+.tbl th, .tbl td {
+  max-width: 320px;
+}
+.cell-t, .cell-s {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+/* KPI grid safety */
+@media (max-width: 900px) {
+  .kpis {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (max-width: 560px) {
+  .kpis {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Modal / popover stacking */
+#modal-root {
+  position: relative;
+  z-index: 150;
+}
+.pop {
+  z-index: 160;
+  max-width: min(280px, calc(100vw - 24px));
+}
+.toasts {
+  z-index: 180;
+  pointer-events: none;
+}
+.toasts .toast {
+  pointer-events: auto;
+}
+
+/* Forms */
+.input, .select, textarea.input {
+  max-width: 100%;
+}
+.f-2 {
+  min-width: 0;
+}
+
+/* Charts don't overflow card */
+.cwrap {
+  overflow: hidden;
+  max-width: 100%;
+}
+.cwrap svg {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Selection bar / bulk actions */
+.sel-bar {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Agent / integration grids */
+.ag-grid, .int-grid {
+  min-width: 0;
+}
+
+/* Sticky set-nav on settings */
+.set-nav {
+  max-height: calc(100vh - 80px);
+  overflow: auto;
+}
+
+/* Focus rings consistent */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.btn:focus-visible,
+.ibtn:focus-visible,
+.chip:focus-visible,
+.tab:focus-visible,
+.sb-item:focus-visible {
+  outline-offset: 1px;
+}
+
+/* Skip link */
+.skip:focus {
+  left: 8px;
+}
+
+/* Loading skeleton never blocks forever visually */
+.cloading {
+  min-height: 180px;
+}
+
+/* Ensure empty states are centered */
+.empty {
+  text-align: center;
+  padding: 48px 24px;
+}
+
+/* Reduced motion already in styles — reinforce */
+@media (prefers-reduced-motion: reduce) {
+  .vwrap, .rv, .metric, .cline, .carea, .pop {
+    animation: none !important;
+    transition: none !important;
+  }
+  .rv {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+/* Print / density */
+@media print {
+  .sidebar, .topbar, .scrim, .toasts, #modal-root {
+    display: none !important;
+  }
+  .shell {
+    margin-left: 0 !important;
+  }
+}
+
+/* ============================================================
+   Overview first section — stop crumpled / crushed text
+   ============================================================ */
+
+/* Page header: title + actions never squeeze into one crushed line */
+.phead {
+  align-items: flex-start;
+  gap: 12px 20px;
+}
+.phead > div:first-child {
+  min-width: 0;
+  flex: 1 1 220px;
+}
+.phead h1 {
+  overflow-wrap: anywhere;
+  word-break: normal;
+  line-height: 1.25;
+}
+.phead p {
+  max-width: 52ch;
+  line-height: 1.5;
+}
+.phead-a {
+  flex: 0 1 auto;
+  justify-content: flex-start;
+}
+
+/* KPI metric cards: readable label, trend, value + spark */
+.kpis {
+  gap: 12px;
+}
+.metric {
+  min-width: 0;
+  padding: 16px 16px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.m-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 0;
+}
+.m-label {
+  min-width: 0;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.m-trend {
+  flex: none;
+  white-space: nowrap;
+  line-height: 1.3;
+}
+.m-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+}
+.m-row > div:first-child {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.m-val {
+  font-size: clamp(20px, 2.2vw, 24px);
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+.m-sub {
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.metric svg {
+  flex: none;
+  max-width: 92px;
+  height: auto;
+}
+
+/* When KPI columns get tight, stack value above spark */
+@media (max-width: 1200px) and (min-width: 901px) {
+  .kpis {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (max-width: 900px) {
+  .kpis {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (max-width: 520px) {
+  .kpis {
+    grid-template-columns: 1fr;
+  }
+  .m-row {
+    flex-wrap: wrap;
+  }
+  .metric svg {
+    margin-top: 4px;
+  }
+}
+
+/* Attention banner */
+.attn {
+  flex-wrap: wrap;
+  gap: 10px 12px;
+}
+.attn .t,
+.attn .d {
+  overflow-wrap: anywhere;
+}
+.attn .btn {
+  margin-left: auto;
+}
+
+/* Insights list text */
+.insights {
+  flex-wrap: wrap;
+}
+.insights ul {
+  min-width: 0;
+}
+.insights li {
+  overflow-wrap: anywhere;
+}
+
+/* Chart card header: legend + range controls wrap cleanly */
+.card-h {
+  gap: 10px 16px;
+}
+.card-h > div:first-child {
+  min-width: 0;
+}
+.card-t {
+  line-height: 1.3;
+}
+.card-s {
+  line-height: 1.4;
+}
+
+/* Activity rows / agent table cells on overview */
+.cell-t, .cell-s, .act-tx {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+/* Active agents table on Overview — no more crushed cells */
+.ov-agents-tbl {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.ov-agents-tbl .tbl {
+  table-layout: fixed;
+  width: 100%;
+  min-width: 0;
+}
+.ov-agents-tbl .tbl th:nth-child(1),
+.ov-agents-tbl .tbl td:nth-child(1) {
+  width: 32%;
+}
+.ov-agents-tbl .tbl th:nth-child(2),
+.ov-agents-tbl .tbl td:nth-child(2) {
+  width: 18%;
+}
+.ov-agents-tbl .tbl th:nth-child(3),
+.ov-agents-tbl .tbl td:nth-child(3) {
+  width: 34%;
+}
+.ov-agents-tbl .tbl th:nth-child(4),
+.ov-agents-tbl .tbl td:nth-child(4) {
+  width: 16%;
+}
+.ov-agents-tbl .tbl td {
+  white-space: normal;
+  vertical-align: middle;
+  padding: 12px 14px;
+}
+.ov-agents-tbl .td-task span {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  line-height: 1.4;
+  white-space: normal;
+}
+.ov-agents-tbl .cell-main {
+  min-width: 0;
+}
+.ov-agents-tbl .cell-t,
+.ov-agents-tbl .cell-s {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.35;
+}
+.ov-agents-tbl .td-num {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* grid-2: give agents card enough room, stack earlier if needed */
+.grid-2 {
+  align-items: start;
+}
+@media (max-width: 1100px) {
+  .grid-2 {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* KPI card labeled Active agents — keep spark from crushing value */
+.metric .m-row > div:first-child {
+  min-width: 0;
+  max-width: 100%;
+}
+
+
+/* ===== Mobile: Active agents must not crush ===== */
+@media (max-width: 900px) {
+  .grid-2 {
+    grid-template-columns: 1fr !important;
+    gap: 12px;
+  }
+
+  .ov-agents-tbl {
+    margin: 0 !important;
+    overflow: visible;
+  }
+  .ov-agents-tbl .tbl {
+    table-layout: auto !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    display: block;
+  }
+  .ov-agents-tbl .tbl thead {
+    display: none !important;
+  }
+  .ov-agents-tbl .tbl tbody {
+    display: block;
+  }
+  .ov-agents-tbl .tbl tr {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    margin: 0 0 10px 0;
+    padding: 6px 0;
+    background: var(--surface);
+    box-shadow: none;
+  }
+  .ov-agents-tbl .tbl tr:last-child {
+    margin-bottom: 0;
+  }
+  .ov-agents-tbl .tbl th,
+  .ov-agents-tbl .tbl td {
+    width: 100% !important;
+    max-width: none !important;
+    display: flex !important;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 8px 14px !important;
+    white-space: normal !important;
+    border: none !important;
+    box-sizing: border-box;
+  }
+  .ov-agents-tbl .tbl td::before {
+    content: attr(data-th);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    flex: 0 0 auto;
+    max-width: 38%;
+    line-height: 1.4;
+  }
+  .ov-agents-tbl .tbl td.no-lb::before {
+    content: none !important;
+  }
+  .ov-agents-tbl .tbl td.no-lb {
+    justify-content: flex-start;
+  }
+  .ov-agents-tbl .cell-main {
+    width: 100%;
+    gap: 10px;
+  }
+  .ov-agents-tbl .td-task {
+    align-items: flex-start;
+  }
+  .ov-agents-tbl .td-task span {
+    -webkit-line-clamp: 3;
+    text-align: right;
+    flex: 1;
+    min-width: 0;
+  }
+  .ov-agents-tbl .td-num {
+    white-space: nowrap !important;
+  }
+
+  /* Metric KPI "Active agents" etc. on phone */
+  .kpis {
+    grid-template-columns: 1fr 1fr;
+  }
+  .metric {
+    padding: 14px 12px 12px;
+  }
+  .m-val {
+    font-size: 20px;
+  }
+  .metric svg {
+    width: 72px;
+    max-width: 40%;
+  }
+}
+
+@media (max-width: 480px) {
+  .kpis {
+    grid-template-columns: 1fr !important;
+  }
+  .m-row {
+    flex-wrap: wrap;
+  }
+  .metric svg {
+    max-width: 92px;
+  }
+  .ov-agents-tbl .tbl td {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+  .ov-agents-tbl .td-task span {
+    text-align: left;
+  }
+  .phead-a {
+    width: 100%;
+  }
+  .phead-a .btn {
+    flex: 1 1 auto;
+  }
+}
